@@ -53,17 +53,29 @@ describe('modelSupportsEffort', () => {
 // przeciwna polityka niż wyżej — pokazujemy tylko tam, gdzie wiemy, że działa (inaczej wybór
 // cicho degraduje się do domyślnego).
 describe('modelSupportsXhighEffort', () => {
-  it('rodziny 4.7/4.6, multi-agent i OpenAI → true', () => {
+  it('rodziny 4.7/4.6, multi-agent, Gemini 4 i OpenAI → true', () => {
     expect(modelSupportsXhighEffort('grok-4.7')).toBe(true)
     expect(modelSupportsXhighEffort('grok-4.6')).toBe(true)
     expect(modelSupportsXhighEffort('  GROK-4.6 ')).toBe(true)
     expect(modelSupportsXhighEffort('grok-4.20-multi-agent-0309')).toBe(true)
     expect(modelSupportsXhighEffort('gpt-5.6-terra')).toBe(true)
     expect(modelSupportsXhighEffort('gpt-6-astra')).toBe(true)
+    expect(modelSupportsXhighEffort('gpt-6.3-astra')).toBe(true)
+    expect(modelSupportsXhighEffort('gemini-4-neon')).toBe(true)
+    expect(modelSupportsXhighEffort('gemini-4-hydrogen')).toBe(true)
+    expect(modelSupportsXhighEffort('gemini-helium')).toBe(true)
   })
 
-  it('starsze/nieznane modele i grok-5-beta (używa max) → false', () => {
-    for (const m of ['grok-5-beta', 'grok-4.5', 'grok-4.3', 'grok-4', 'some-future-grok', '']) {
+  it('starsze/nieznane modele, gemini-4-carbon i grok-5-beta (używa max) → false', () => {
+    for (const m of [
+      'grok-5-beta',
+      'gemini-4-carbon',
+      'grok-4.5',
+      'grok-4.3',
+      'grok-4',
+      'some-future-grok',
+      ''
+    ]) {
       expect(modelSupportsXhighEffort(m)).toBe(false)
     }
   })

@@ -40,13 +40,14 @@ def test_openai_registry_exposes_chat_and_image_models_and_capabilities() -> Non
     assert provider.auth_modes == ("api_key",)
     models = registry.models(provider="openai", media_type="chat")
     assert {model.id for model in models} == {
+        "gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
         "gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
     }
-    assert registry.default_for("openai", "chat").id == "gpt-5.6-terra"
+    assert registry.default_for("openai", "chat").id == "gpt-6.2-sol"
     assert all(model.capabilities.supports_tools for model in models)
     assert all(model.capabilities.supports_streaming for model in models)
     image = registry.default_for("openai", "image")
-    assert image is not None and image.id == "gpt-image-2"
+    assert image is not None and image.id == "gpt-image-2.6-sunburst"
     assert image.capabilities.operations == ("text2img", "edit", "variation")
 
 

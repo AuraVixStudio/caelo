@@ -64,6 +64,16 @@ def _message_parts(content: Any) -> list[dict[str, Any]]:
     return parts
 
 
+def _thinking_levels_for(model: str) -> frozenset[str]:
+    """Dozwolone wartości `thinkingConfig.thinkingLevel` dla modelu Google."""
+    m = (model or "").lower()
+    if m.startswith(("gemini-4-neon", "gemini-4-hydrogen", "gemini-helium")):
+        return frozenset({"low", "medium", "high", "xhigh"})
+    if m.startswith(("gemini-4", "gemini-3")):
+        return frozenset({"low", "medium", "high"})
+    return frozenset()
+
+
 def build_google_chat_payload(
     messages: Iterable[dict[str, Any]],
     *,
@@ -98,7 +108,7 @@ def build_google_chat_payload(
     if model.startswith("gemini-2."):
         generation["temperature"] = max(0.0, min(1.0, float(temperature)))
     effort = str(reasoning_effort or "").lower()
-    if model.startswith("gemini-3") and effort in {"low", "medium", "high"}:
+    if effort in _thinking_levels_for(model):
         generation["thinkingConfig"] = {"thinkingLevel": effort}
 
     payload: dict[str, Any] = {
@@ -190,7 +200,7 @@ class GoogleChatProvider:
         on_tool: Optional[Callable[[dict[str, Any]], None]] = None,
         stop_flag: Optional[Callable[[], bool]] = None,
     ) -> ChatCompletionResult:
-        model_id = model or "gemini-3.8-flash"
+        model_id = model or "gemini-helium"
         payload = build_google_chat_payload(
             messages, model=model_id, temperature=temperature,
             reasoning_effort=reasoning_effort, search_grounding=search_grounding,

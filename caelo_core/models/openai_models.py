@@ -8,15 +8,20 @@ from .types import ModelDescriptor
 
 def openai_models() -> tuple[ModelDescriptor, ...]:
     # id, label, tier, default, poziomy reasoning_effort.
-    # gpt-6-astra to flagowiec (1.05M kontekstu), ale kosztuje 5x wiecej na wejsciu i
-    # ~4x na wyjsciu niz Terra, wiec domyslnym modelem pozostaje Terra — wybor Astry
-    # jest swiadoma decyzja uzytkownika. Astra NIE dokumentuje poziomu `none`.
+    # Zweryfikowane 2027-01-01 (developers.openai.com/api/docs/models + pricing):
+    # Featured: gpt-6.3-astra (flagowiec $8/$40), gpt-6.2-sol (domyslny $2/$10 — tanszy
+    # niz dawna Terra $2/$12), gpt-6.1-terra ($1/$5), gpt-6-luna ($0.10/$0.50).
+    # Astra i 6.2-sol NIE akceptuja `none`; Terra/Luna/5.6 tak.
     _ALL_EFFORTS = ("none", "low", "medium", "high", "xhigh", "max")
+    _REASONING_REQUIRED = ("low", "medium", "high", "xhigh", "max")
     specs = (
-        ("gpt-6-astra", "GPT-6 Astra", "pro", False,
-         ("low", "medium", "high", "xhigh", "max")),
-        ("gpt-5.6-terra", "GPT-5.6 Terra", "standard", True, _ALL_EFFORTS),
+        ("gpt-6.3-astra", "GPT-6.3 Astra", "pro", False, _REASONING_REQUIRED),
+        ("gpt-6.2-sol", "GPT-6.2 Sol", "standard", True, _REASONING_REQUIRED),
+        ("gpt-6.1-terra", "GPT-6.1 Terra", "standard", False, _ALL_EFFORTS),
+        ("gpt-6-luna", "GPT-6 Luna", "economy", False, _ALL_EFFORTS),
+        ("gpt-6-astra", "GPT-6 Astra", "pro", False, _REASONING_REQUIRED),
         ("gpt-5.6-sol", "GPT-5.6 Sol", "pro", False, _ALL_EFFORTS),
+        ("gpt-5.6-terra", "GPT-5.6 Terra", "standard", False, _ALL_EFFORTS),
         ("gpt-5.6-luna", "GPT-5.6 Luna", "economy", False, _ALL_EFFORTS),
     )
     chat_models = tuple(ModelDescriptor(
@@ -42,17 +47,20 @@ def openai_models() -> tuple[ModelDescriptor, ...]:
             multi_turn=True,
         ),
     ) for model_id, label, tier, is_default, thinking_levels in specs)
-    # GPT Image 2.5 (sunburst/flare) doklada poziomy jakosci `xhigh`/`max` i wlasne
-    # wymiary WxH (wielokrotnosc 16, proporcje 1:3..3:1). Cennik tokenowy jest wspolny
-    # dla calej rodziny, wiec `pricing.OPENAI_IMAGE_PER_MTOK_USD` zostaje jeden.
+    # GPT Image 2.6 (sunburst/flare) zastepuje wycofywany 2027-02-10 `gpt-image-2`.
+    # Rodziny 2.6 i 2.5 wspolna stawka tokenowa ($5/$8/$30) i poziomy quality do max.
     image_specs = (
-        # id, label, tier, default, poziomy quality
-        ("gpt-image-2", "GPT Image 2", "pro", True,
+        # id, label, tier, default, status, poziomy quality
+        ("gpt-image-2.6-sunburst", "GPT Image 2.6 Sunburst", "pro", True, "stable",
+         ("low", "medium", "high", "xhigh", "max", "auto")),
+        ("gpt-image-2.6-flare", "GPT Image 2.6 Flare", "standard", False, "stable",
+         ("low", "medium", "high", "xhigh", "max", "auto")),
+        ("gpt-image-2.5-sunburst", "GPT Image 2.5 Sunburst", "pro", False, "stable",
+         ("low", "medium", "high", "xhigh", "max", "auto")),
+        ("gpt-image-2.5-flare", "GPT Image 2.5 Flare", "standard", False, "stable",
+         ("low", "medium", "high", "xhigh", "max", "auto")),
+        ("gpt-image-2", "GPT Image 2 (legacy)", "pro", False, "deprecated",
          ("low", "medium", "high", "auto")),
-        ("gpt-image-2.5-sunburst", "GPT Image 2.5 Sunburst", "pro", False,
-         ("low", "medium", "high", "xhigh", "max", "auto")),
-        ("gpt-image-2.5-flare", "GPT Image 2.5 Flare", "standard", False,
-         ("low", "medium", "high", "xhigh", "max", "auto")),
     )
     image_models = tuple(ModelDescriptor(
         id=model_id,
@@ -60,8 +68,11 @@ def openai_models() -> tuple[ModelDescriptor, ...]:
         label=label,
         media_type="image",
         tier=tier,
+        status=status,
         is_default=is_default,
         notes=(
+            "OpenAI scheduled shutdown on 2027-02-10; prefer GPT Image 2.6 Sunburst or Flare."
+            if status == "deprecated" else
             "OpenAI Images API generation and high-fidelity multi-image editing. "
             "Content filtering is always active; low is the least restrictive mode."
         ),
@@ -86,5 +97,5 @@ def openai_models() -> tuple[ModelDescriptor, ...]:
             max_object_reference_images=14,
             max_style_reference_images=14,
         ),
-    ) for model_id, label, tier, is_default, quality_levels in image_specs)
+    ) for model_id, label, tier, is_default, status, quality_levels in image_specs)
     return (*chat_models, *image_models)

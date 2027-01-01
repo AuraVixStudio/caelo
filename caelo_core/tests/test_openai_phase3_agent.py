@@ -94,7 +94,7 @@ def test_openai_agent_stream_preserves_parallel_call_ids_and_private_payload(mon
     assert json.loads(result["tool_calls"][0]["function"]["arguments"])["path"] == "żółw.txt"
     assert result["provider_data"]["openai"]["output"] == output
     assert result["usage"] == {
-        "input_tokens": 11, "output_tokens": 5, "cost_usd": 0.000144,
+        "input_tokens": 11, "output_tokens": 5, "cost_usd": 0.000205,
     }
     assert captured["url"] == "https://api.openai.com/v1/responses"
     assert captured["headers"]["Authorization"] == "Bearer sk-agent"

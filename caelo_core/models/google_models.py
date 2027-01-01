@@ -11,24 +11,34 @@ VIDEO_RATIOS = ("16:9", "9:16")
 
 
 def google_models() -> tuple[ModelDescriptor, ...]:
+    _G3_LEVELS = ("low", "medium", "high")
+    _G4_XHIGH = ("low", "medium", "high", "xhigh")
+    _HELIUM_LEVELS = ("minimal", "low", "medium", "high", "xhigh")
     chat_specs = (
-        # model, label, tier, status, default, configurable thinking, temperature
-        # 3.8 Flash = GA 2026-09-02, najmocniejszy Flash (long-horizon coding/agenty).
-        # `thinking_level` przyjmuje tylko low/medium/high — MINIMAL zwraca blad walidacji.
-        ("gemini-3.8-flash", "Gemini 3.8 Flash", "pro", "stable", True, True, False),
-        ("gemini-3.7-flash", "Gemini 3.7 Flash", "pro", "stable", False, True, False),
-        ("gemini-3.6-flash", "Gemini 3.6 Flash", "standard", "stable", False, True, False),
-        ("gemini-3.5-flash", "Gemini 3.5 Flash", "pro", "stable", False, True, False),
-        ("gemini-3.1-pro-preview", "Gemini 3.1 Pro", "pro", "preview", False, True, False),
-        ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", "economy", "stable", False, True, False),
-        ("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite", "economy", "stable", False, True, False),
-        ("gemini-2.5-pro", "Gemini 2.5 Pro", "legacy", "stable", False, False, True),
-        ("gemini-2.5-flash", "Gemini 2.5 Flash", "legacy", "stable", False, False, True),
+        # model, label, tier, status, default, thinking_levels, temperature
+        # Zweryfikowane 2027-01-01 (ai.google.dev/gemini-api/docs/models + deprecations):
+        # Rodzina Gemini 4 (1M unified context): Helium = domyślny model codzienny (ta sama
+        # stawka co 3.8 Flash), Carbon = najmocniejsze rozumowanie, Neon = szybki frontier,
+        # Hydrogen = wydajny model agentowy. Wycofane/auto-przekierowywane slugi (gemini-4-argon,
+        # gemini-3.7-flash, gemini-3.5-flash, gemini-2.5-pro, gemini-2.5-flash) usunięte z menu.
+        ("gemini-helium", "Gemini Helium", "standard", "stable", True, _HELIUM_LEVELS, False),
+        ("gemini-4-carbon", "Gemini 4 Carbon", "pro", "stable", False, _G3_LEVELS, False),
+        ("gemini-4-neon", "Gemini 4 Neon", "pro", "stable", False, _G4_XHIGH, False),
+        ("gemini-4-hydrogen", "Gemini 4 Hydrogen", "standard", "stable", False, _G4_XHIGH, False),
+        ("gemini-3.8-flash", "Gemini 3.8 Flash", "pro", "stable", False, _G3_LEVELS, False),
+        ("gemini-3.6-flash", "Gemini 3.6 Flash", "standard", "stable", False, _G3_LEVELS, False),
+        ("gemini-3.1-pro-preview", "Gemini 3.1 Pro", "pro", "preview", False, _G3_LEVELS, False),
+        ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", "economy", "stable", False, _G3_LEVELS, False),
+        ("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite", "economy", "deprecated", False, _G3_LEVELS, False),
     )
     chats = tuple(ModelDescriptor(
         id=model_id, provider="google", label=label, media_type="chat",
         tier=tier, status=status, is_default=is_default,
-        notes="Streaming text, image and PDF input. xAI/X live-search tools are unavailable.",
+        notes=(
+            "Google scheduled shutdown on 2027-05-07; prefer Gemini 3.5 Flash-Lite or Gemini Helium."
+            if status == "deprecated" else
+            "Streaming text, image and PDF input. xAI/X live-search tools are unavailable."
+        ),
         capabilities=ModelCapabilities(
             operations=("chat",),
             input_modalities=("text", "image", "document"),
@@ -36,29 +46,31 @@ def google_models() -> tuple[ModelDescriptor, ...]:
             supports_streaming=True,
             supports_tools=True,
             supports_temperature=supports_temperature,
-            thinking=thinking,
-            thinking_levels=("low", "medium", "high") if thinking else (),
+            thinking=bool(thinking_levels),
+            thinking_levels=thinking_levels,
             multi_turn=True,
         ),
-    ) for (model_id, label, tier, status, is_default, thinking,
+    ) for (model_id, label, tier, status, is_default, thinking_levels,
            supports_temperature) in chat_specs)
 
     image_specs = (
         # model, label, resolutions, thinking, grounding, total, characters, objects, styles,
         # tier, default, status
-        ("gemini-3.1-flash-image", "Nano Banana 2", ("0.5k", "1k", "2k", "4k"), True, True, 14, 4, 10, 0, "standard", True, "stable"),
+        ("gemini-nano-banana-3", "Nano Banana 3", ("1k", "2k", "4k", "8k"), True, True, 14, 4, 10, 0, "pro", True, "stable"),
+        ("gemini-nano-banana-2.1", "Nano Banana 2.1", ("1k", "2k", "4k"), True, True, 14, 4, 10, 0, "standard", False, "stable"),
+        ("gemini-3.1-flash-image", "Nano Banana 2", ("0.5k", "1k", "2k", "4k"), True, True, 14, 4, 10, 0, "standard", False, "stable"),
         ("gemini-3.1-flash-lite-image", "Nano Banana 2 Lite", ("1k",), False, False, 14, 0, 14, 0, "economy", False, "stable"),
         ("gemini-3-pro-image", "Nano Banana Pro", ("1k", "2k", "4k"), True, True, 14, 5, 6, 3, "pro", False, "stable"),
-        # Google zapowiedzialo wylaczenie na 2026-10-02 — zostaje jako wybor wsteczny,
-        # ale oznaczony, zeby nikt nie budowal na nim nowego workflow.
+        # Google zaplanowało wyłączenie na 2027-03-15 — zostaje jako wybór wsteczny,
+        # oznaczony jako deprecated.
         ("gemini-2.5-flash-image", "Nano Banana (legacy)", ("1k",), False, False, 3, 1, 3, 0, "legacy", False, "deprecated"),
     )
     images = tuple(ModelDescriptor(
         id=model_id, provider="google", label=label, media_type="image",
         tier=tier, is_default=is_default, status=status,
-        notes=("Google announced shutdown on 2026-10-02; prefer Nano Banana 2."
+        notes=("Google scheduled shutdown on 2027-03-15; prefer Nano Banana 3."
                if status == "deprecated" else
-               "Verified against the Vertex AI publisher catalog on 2026-09-01."),
+               "Verified against the Gemini API catalog on 2027-01-01."),
         capabilities=ModelCapabilities(
             operations=("text2img", "edit", "variation"),
             input_modalities=("text", "image"), output_modalities=("image",),
@@ -69,23 +81,26 @@ def google_models() -> tuple[ModelDescriptor, ...]:
             max_style_reference_images=max_style_refs,
             thinking=thinking,
             thinking_levels=("minimal", "low", "medium", "high") if thinking else (),
-            search_grounding=grounding, multi_turn=model_id.startswith("gemini-3"),
+            search_grounding=grounding,
+            multi_turn=model_id.startswith(("gemini-3", "gemini-nano-banana")),
         ),
     ) for (model_id, label, resolutions, thinking, grounding, max_refs,
            max_character_refs, max_object_refs, max_style_refs, tier, is_default,
            status) in image_specs)
 
     omni = ModelDescriptor(
-        id="gemini-omni-1.1-flash", provider="google", label="Gemini Omni 1.1 Flash",
+        id="gemini-omni-1.2-flash", provider="google", label="Gemini Omni 1.2 Flash",
         media_type="video", tier="standard", is_default=True,
+        notes="GA since 2026-11-05 (replaces deprecated gemini-omni-1.1-flash); up to 15s.",
         capabilities=ModelCapabilities(
-            operations=("text2video", "img2video", "reference_to_video", "edit", "extend"),
+            operations=("text2video", "img2video", "reference_to_video", "first_last_frame", "edit", "extend"),
             input_modalities=("text", "image", "video"), output_modalities=("video",),
             aspect_ratios=VIDEO_RATIOS, resolutions=("360p", "720p", "1080p", "4k"),
-            duration_min=3, duration_max=10, max_reference_images=3,
+            duration_min=3, duration_max=15, max_reference_images=3,
             max_character_reference_images=3,
             max_object_reference_images=3,
             max_style_reference_images=3,
+            first_last_frame=True,
             multi_turn=True, native_audio=True, video_extension=True,
             edit_uploaded_video=True,
         ),

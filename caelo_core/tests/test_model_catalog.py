@@ -1,4 +1,4 @@
-"""Snapshot katalogu modeli trzech dostawców — sprawdzony 2026-09-22 (xAI: 2026-12-31).
+"""Snapshot katalogu modeli trzech dostawców — sprawdzony 2027-01-01.
 
 Katalog jest ręcznie utrzymywaną listą, więc łatwo o ciche rozjechanie się z tym, co
 dostawca faktycznie serwuje. Te asercje pilnują ustaleń z ostatniej weryfikacji:
@@ -14,11 +14,17 @@ dostawca faktycznie serwuje. Te asercje pilnują ustaleń z ostatniej weryfikacj
   po jego cenach — nie mogą wrócić do menu. `grok-imagine-image-quality` jest
   wycofany 2026-11-02 (przekierowanie na 2.0 z `quality: "low"`), więc też zniknął
   z menu; jego id przepisujemy jawnie.
-* Google — lista publisher models z Vertex AI (projekt użytkownika, ADC).
-  `gemini-2.5-flash-image` ma ogłoszone wyłączenie 2026-10-02.
-* OpenAI — `developers.openai.com/api/docs/models`. `gpt-5.6-cyber` i `gpt-daybreak-*`
-  wymagają osobnej zgody (program Daybreak), więc CELOWO nie ma ich w katalogu:
-  dla zwykłego konta byłyby pozycją, która zawsze kończy się błędem.
+* Google — `ai.google.dev/gemini-api/docs/models` + `deprecations` (2027-01-01).
+  Rodzina Gemini 4 (`gemini-helium`, `gemini-4-carbon`, `gemini-4-neon`,
+  `gemini-4-hydrogen`), Nano Banana 3 / 2.1 oraz `gemini-omni-1.2-flash`. Wycofane
+  i przekierowywane slugi (`gemini-4-argon`, `gemini-3.7-flash`, `gemini-3.5-flash`,
+  `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-omni-1.1-flash`) usunięte z menu.
+  `gemini-2.5-flash-image` ma wyłączenie 2027-03-15, `gemini-3.1-flash-lite` 2027-05-07.
+* OpenAI — `developers.openai.com/api/docs/models` + `pricing` + `deprecations`
+  (2027-01-01). Featured GPT-6 (`gpt-6.3-astra`, `gpt-6.2-sol` jako domyślny,
+  `gpt-6.1-terra`, `gpt-6-luna`) oraz GPT Image 2.6 (`sunburst`/`flare`).
+  `gpt-image-2` ma wyłączenie 2027-02-10. Modele za zgodą (`gpt-*-cyber`,
+  `gpt-daybreak-*`, `gpt-rosalind-research`) celowo pominięte.
 """
 
 from __future__ import annotations
@@ -28,8 +34,8 @@ import config  # type: ignore
 from caelo_core.models.registry import get_model_registry
 
 
-CATALOG_VERIFIED = "2026-09-22"
-XAI_CATALOG_VERIFIED = "2026-12-31"
+CATALOG_VERIFIED = "2027-01-01"
+XAI_CATALOG_VERIFIED = "2027-01-01"
 
 # Wycofane u dostawcy — pozycja w menu kłamałaby, który model faktycznie liczy.
 RETIRED_XAI_SLUGS = {
@@ -39,8 +45,12 @@ RETIRED_XAI_SLUGS = {
     "grok-4-1-fast-reasoning", "grok-4-1-fast-non-reasoning",
     "grok-imagine-image-pro", "grok-imagine-image-quality",
 }
-# Dostępne wyłącznie po zgodzie programu Daybreak — nie dla zwykłego klucza.
-GATED_OPENAI_MODELS = {"gpt-5.6-cyber", "gpt-daybreak-red-latest", "gpt-daybreak-blue-latest"}
+# Dostępne wyłącznie po osobnej zgodzie (programy cyber / life-sciences) — nie dla zwykłego klucza.
+GATED_OPENAI_MODELS = {
+    "gpt-6.2-cyber", "gpt-6-cyber", "gpt-5.6-cyber",
+    "gpt-daybreak-red-latest", "gpt-daybreak-blue-latest",
+    "gpt-rosalind-research",
+}
 
 
 def ids(provider: str, media_type: str) -> list[str]:
@@ -242,16 +252,17 @@ def test_voice_realtime_model_is_pinned_to_a_version() -> None:
 
 def test_google_catalog_matches_vertex_publisher_list() -> None:
     assert ids("google", "chat") == [
-        "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash",
+        "gemini-helium", "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen",
+        "gemini-3.8-flash", "gemini-3.6-flash",
         "gemini-3.1-pro-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
-        "gemini-2.5-pro", "gemini-2.5-flash",
     ]
     assert ids("google", "image") == [
+        "gemini-nano-banana-3", "gemini-nano-banana-2.1",
         "gemini-3.1-flash-image", "gemini-3.1-flash-lite-image",
         "gemini-3-pro-image", "gemini-2.5-flash-image",
     ]
     assert ids("google", "video") == [
-        "gemini-omni-1.1-flash", "veo-3.1-generate-preview",
+        "gemini-omni-1.2-flash", "veo-3.1-generate-preview",
         "veo-3.1-fast-generate-preview", "veo-3.1-lite-generate-preview",
     ]
 
@@ -260,17 +271,21 @@ def test_nano_banana_legacy_is_flagged_before_its_shutdown() -> None:
     legacy = get_model_registry().find("google", "gemini-2.5-flash-image")
     assert legacy is not None
     assert legacy.status == "deprecated"
-    assert "2026-10-02" in (legacy.notes or "")
+    assert "2027-03-15" in (legacy.notes or "")
 
 
 def test_openai_catalog_excludes_approval_gated_models() -> None:
     assert ids("openai", "chat") == [
-        "gpt-6-astra", "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna",
+        "gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
+        "gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
     ]
     assert ids("openai", "image") == [
-        "gpt-image-2", "gpt-image-2.5-sunburst", "gpt-image-2.5-flare",
+        "gpt-image-2.6-sunburst", "gpt-image-2.6-flare",
+        "gpt-image-2.5-sunburst", "gpt-image-2.5-flare", "gpt-image-2",
     ]
     assert set(ids("openai", "chat")).isdisjoint(GATED_OPENAI_MODELS)
+    legacy_img = get_model_registry().find("openai", "gpt-image-2")
+    assert legacy_img is not None and legacy_img.status == "deprecated"
 
 
 def test_context_windows_follow_the_published_catalogs() -> None:
@@ -283,5 +298,9 @@ def test_context_windows_follow_the_published_catalogs() -> None:
     assert config.context_window_for("grok-build-0.1") == 256_000
     assert config.context_window_for("gpt-5.6-sol") == 1_050_000
     assert config.context_window_for("gpt-6-astra") == 1_050_000
+    assert config.context_window_for("gpt-6.3-astra") == 1_050_000
+    assert config.context_window_for("gpt-6.2-sol") == 1_050_000
+    assert config.context_window_for("gemini-4-carbon") == 1_048_576
+    assert config.context_window_for("gemini-helium") == 1_048_576
     assert config.context_window_for("gemini-3.8-flash") == 1_048_576
     assert config.context_window_for("model-ktorego-nie-znamy") == 256_000

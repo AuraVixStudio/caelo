@@ -19,11 +19,11 @@ export function modelSupportsEffort(model: string): boolean {
   return true // grok-5-beta / grok-4.3+ / grok-4.20-*-reasoning / multi-agent / grok-3-mini / nieznane
 }
 
-/** Czy model dokumentuje poziom `xhigh` (doszedł z grok-4.6, ma go też grok-4.7 oraz
- *  rodziny OpenAI gpt-5.6-* / gpt-6-*). Tu odwrotna polityka niż w `modelSupportsEffort`:
- *  pokazujemy `xhigh` TYLKO dla modeli, o których wiemy, że go znają — nieznany model
- *  dostałby 4xx i backend cofnąłby się do żądania BEZ effortu, czyli wybór „xhigh"
- *  po cichu zdegradowałby się do domyślnego. */
+/** Czy model dokumentuje poziom `xhigh` (grok-4.7/4.6, grok-4.20-multi-agent,
+ *  rodziny OpenAI gpt-5.6-* / gpt-6-* oraz Google gemini-4-neon / gemini-4-hydrogen /
+ *  gemini-helium). Odwrotna polityka niż w `modelSupportsEffort`: pokazujemy `xhigh`
+ *  TYLKO dla modeli, o których wiemy, że go znają — nieznany model dostałby 4xx i
+ *  backend cofnąłby się do żądania BEZ effortu. */
 export function modelSupportsXhighEffort(model: string): boolean {
   const m = (model || '').toLowerCase().trim()
   return (
@@ -31,7 +31,10 @@ export function modelSupportsXhighEffort(model: string): boolean {
     m.startsWith('grok-4.6') ||
     m.startsWith('grok-4.20-multi-agent') ||
     m.startsWith('gpt-5.6') ||
-    m.startsWith('gpt-6')
+    m.startsWith('gpt-6') ||
+    m.startsWith('gemini-4-neon') ||
+    m.startsWith('gemini-4-hydrogen') ||
+    m.startsWith('gemini-helium')
   )
 }
 

@@ -38,10 +38,15 @@ VIDEO_COST_PER_SECOND = {
 DEFAULT_IMAGE_COST_PER_IMAGE = 0.02
 DEFAULT_VIDEO_COST_PER_SECOND = 0.08
 
-# Przeniesione z Gemini Desktop Studio. Pozostaja nieaktywne do podlaczenia
-# adaptera Google w fazie 2, ale cennik ma juz jedno miejsce utrzymania.
-GOOGLE_IMAGE_PRICING_UPDATED = "2026-09-01"
+# Zweryfikowane 2027-01-01 (ai.google.dev/gemini-api/docs/pricing).
+GOOGLE_IMAGE_PRICING_UPDATED = "2027-01-01"
 GOOGLE_IMAGE_OUTPUT_USD = {
+    "gemini-nano-banana-3": {
+        "1k": 0.0336, "2k": 0.0504, "4k": 0.113, "8k": 0.3402,
+    },
+    "gemini-nano-banana-2.1": {
+        "1k": 0.0336, "2k": 0.0504, "4k": 0.113,
+    },
     "gemini-3.1-flash-image": {
         "0.5k": 0.045, "1k": 0.067, "2k": 0.101, "4k": 0.151,
     },
@@ -50,6 +55,7 @@ GOOGLE_IMAGE_OUTPUT_USD = {
     "gemini-2.5-flash-image": {"1k": 0.039},
 }
 GOOGLE_VIDEO_PER_SECOND_USD = {
+    "gemini-omni-1.2-flash": 0.07,
     "gemini-omni-1.1-flash": 0.10,
     "veo-3.1-generate-preview": 0.40,
     "veo-3.1-fast-generate-preview": 0.10,
@@ -60,23 +66,31 @@ GOOGLE_VIDEO_RATES_USD = {
     "veo-3.1-generate-preview": {"720p": 0.40, "1080p": 0.40, "4k": 0.60},
     "veo-3.1-fast-generate-preview": {"720p": 0.10, "1080p": 0.12, "4k": 0.30},
     "veo-3.1-lite-generate-preview": {"720p": 0.05, "1080p": 0.08},
+    "gemini-omni-1.2-flash": {"360p": 0.023, "720p": 0.07, "1080p": 0.104, "4k": 0.209},
     "gemini-omni-1.1-flash": {"360p": 0.10, "720p": 0.10, "1080p": 0.15, "4k": 0.25},
 }
 
-# Oficjalne stawki OpenAI API za 1M tokenów, zweryfikowane 2026-09-22.
+# Oficjalne stawki OpenAI API za 1M tokenów, zweryfikowane 2027-01-01.
 # To jawnie wersjonowany snapshot: nieznany model zwraca None zamiast pozornego $0.
-OPENAI_TEXT_PRICING_UPDATED = "2026-09-22"
+OPENAI_TEXT_PRICING_UPDATED = "2027-01-01"
 OPENAI_TEXT_PER_MTOK_USD = {
+    "gpt-6.3-astra": {"input": 8.00, "cached_input": 0.40, "output": 40.00},
+    "gpt-6.2-astra": {"input": 8.00, "cached_input": 0.40, "output": 40.00},
+    "gpt-6.2-sol": {"input": 2.00, "cached_input": 0.10, "output": 10.00},
+    "gpt-6.1-sol": {"input": 2.00, "cached_input": 0.10, "output": 10.00},
+    "gpt-6-sol": {"input": 2.00, "cached_input": 0.20, "output": 10.00},
+    "gpt-6.1-terra": {"input": 1.00, "cached_input": 0.05, "output": 5.00},
+    "gpt-6-luna": {"input": 0.10, "cached_input": 0.01, "output": 0.50},
     "gpt-6-astra": {"input": 10.00, "cached_input": 1.00, "output": 50.00},
-    "gpt-5.6-sol": {"input": 4.00, "cached_input": 0.40, "output": 20.00},
+    "gpt-5.6-sol": {"input": 5.00, "cached_input": 0.50, "output": 30.00},
     "gpt-5.6-terra": {"input": 2.00, "cached_input": 0.20, "output": 12.00},
     "gpt-5.6-luna": {"input": 0.20, "cached_input": 0.02, "output": 1.20},
 }
 
-# GPT Image 2: oficjalne stawki za 1M tokenow. Szacunek przed wyslaniem
-# odwzorowuje kalkulator OpenAI, a po odpowiedzi jest zastepowany kosztem
-# policzonym z rzeczywistego pola ``usage``.
-OPENAI_IMAGE_PRICING_UPDATED = "2026-09-22"
+# GPT Image 2 / 2.5 / 2.6: oficjalne stawki za 1M tokenow (identyczne w calej rodzinie).
+# Szacunek przed wyslaniem odwzorowuje kalkulator OpenAI, a po odpowiedzi jest
+# zastepowany kosztem policzonym z rzeczywistego pola ``usage``.
+OPENAI_IMAGE_PRICING_UPDATED = "2027-01-01"
 OPENAI_IMAGE_PER_MTOK_USD = {
     "text_input": 5.00,
     "cached_text_input": 1.25,
@@ -261,7 +275,7 @@ def estimate_cost(kind: str, op: str, params: dict, provider: Optional[str] = No
         except (TypeError, ValueError):
             return 0.0
     if provider_id == "openai":
-        if kind == "image" and str(params.get("model") or "gpt-image-2") == "gpt-image-2":
+        if kind == "image" and str(params.get("model") or "gpt-image-2.6-sunburst").startswith("gpt-image-2"):
             return openai_image_estimate(params) or 0.0
         return 0.0
     if provider_id != "xai":

@@ -118,7 +118,7 @@ jobs:
     # "Connected", nawigację po rail (aria-current), paletę Ctrl-K. Osobny job: pobiera
     # binaria przeglądarki (CI ma sieć — dociąga build pasujący do @playwright/test).
     name: Frontend E2E (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: desktop

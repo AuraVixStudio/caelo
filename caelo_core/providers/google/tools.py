@@ -16,7 +16,7 @@ from typing import Any, Callable, Iterable, Optional
 from caelo_core.agent.llm import AssistantTurn, ToolCall
 from caelo_core.providers.errors import ErrorCategory, ProviderError
 
-from .chat import _SAFETY_OFF, _blocked_reason, _message_parts, _usage
+from .chat import _SAFETY_OFF, _blocked_reason, _message_parts, _thinking_levels_for, _usage
 from .client import GoogleClient
 
 
@@ -142,7 +142,7 @@ def build_google_agent_payload(
     if model.startswith("gemini-2."):
         generation["temperature"] = max(0.0, min(1.0, float(temperature)))
     effort = str(reasoning_effort or "").lower()
-    if model.startswith("gemini-3") and effort in {"low", "medium", "high"}:
+    if effort in _thinking_levels_for(model):
         generation["thinkingConfig"] = {"thinkingLevel": effort}
     if generation:
         payload["generationConfig"] = generation

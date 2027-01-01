@@ -162,14 +162,22 @@ def test_registry_exposes_google_chat_models_and_capabilities() -> None:
     models = registry.models(provider="google", media_type="chat")
     assert provider is not None and "chat" in provider.modalities
     assert [model.id for model in models] == [
-        "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash",
-        "gemini-3.1-pro-preview",
-        "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
-        "gemini-2.5-pro", "gemini-2.5-flash",
+        "gemini-helium", "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen",
+        "gemini-3.8-flash", "gemini-3.6-flash",
+        "gemini-3.1-pro-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
     ]
     assert models[0].is_default is True
     assert models[0].capabilities.supports_streaming is True
-    assert models[0].capabilities.thinking_levels == ("low", "medium", "high")
+    assert models[0].capabilities.thinking_levels == ("minimal", "low", "medium", "high", "xhigh")
+    # Gemini 4 thinkingConfig (incl. xhigh on Neon/Hydrogen/Helium, low/medium/high on Carbon)
+    p_neon = build_google_chat_payload(
+        [{"role": "user", "content": "Hi"}], model="gemini-4-neon", reasoning_effort="xhigh",
+    )
+    assert p_neon["generationConfig"] == {"thinkingConfig": {"thinkingLevel": "xhigh"}}
+    p_carbon = build_google_chat_payload(
+        [{"role": "user", "content": "Hi"}], model="gemini-4-carbon", reasoning_effort="xhigh",
+    )
+    assert "generationConfig" not in p_carbon
 
 
 def test_google_chat_rejects_office_document_with_clear_message() -> None:

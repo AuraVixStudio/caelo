@@ -74,6 +74,8 @@ class FakeGoogleClient:
 
 
 @pytest.mark.parametrize("model", [
+    "gemini-nano-banana-3",
+    "gemini-nano-banana-2.1",
     "gemini-3.1-flash-image",
     "gemini-3.1-flash-lite-image",
     "gemini-3-pro-image",
@@ -99,7 +101,7 @@ def test_all_four_google_image_models_generate_inline_artifacts(model: str) -> N
 
 
 @pytest.mark.parametrize("model", [
-    "gemini-omni-1.1-flash",
+    "gemini-omni-1.2-flash",
     "veo-3.1-generate-preview",
     "veo-3.1-fast-generate-preview",
     "veo-3.1-lite-generate-preview",
@@ -200,8 +202,8 @@ def test_veo_first_last_references_and_extension_payloads() -> None:
 def test_registry_exposes_exactly_eight_google_media_models_and_guard() -> None:
     registry = get_model_registry()
     models = [m for m in registry.models(provider="google") if m.media_type in {"image", "video"}]
-    assert len(models) == 8
-    assert len(registry.models(provider="google", media_type="image")) == 4
+    assert len(models) == 10
+    assert len(registry.models(provider="google", media_type="image")) == 6
     assert len(registry.models(provider="google", media_type="video")) == 4
     assert registry.provider("google").auth_modes == ("adc", "api_key")  # type: ignore[union-attr]
     with pytest.raises(Exception):
@@ -363,11 +365,13 @@ def test_settings_response_never_returns_google_secret() -> None:
 
 
 @pytest.mark.parametrize(("kind", "model"), [
+    ("image", "gemini-nano-banana-3"),
+    ("image", "gemini-nano-banana-2.1"),
     ("image", "gemini-3.1-flash-image"),
     ("image", "gemini-3.1-flash-lite-image"),
     ("image", "gemini-3-pro-image"),
     ("image", "gemini-2.5-flash-image"),
-    ("video", "gemini-omni-1.1-flash"),
+    ("video", "gemini-omni-1.2-flash"),
     ("video", "veo-3.1-generate-preview"),
     ("video", "veo-3.1-fast-generate-preview"),
     ("video", "veo-3.1-lite-generate-preview"),

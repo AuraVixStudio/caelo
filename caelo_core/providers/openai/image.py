@@ -95,7 +95,7 @@ class OpenAIImageProvider:
         hint = _role_hint(roles)
         prompt = f"{request.prompt}\n\nReference guidance: {hint}" if hint else request.prompt
         fields: dict[str, Any] = {
-            "model": request.model or "gpt-image-2",
+            "model": request.model or "gpt-image-2.6-sunburst",
             "prompt": prompt,
             "n": max(1, int(request.count)),
             "size": _size(request),

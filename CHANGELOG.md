@@ -19,11 +19,28 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   dla `grok-5-beta` i rodzin OpenAI `gpt-5.6-*` / `gpt-6-*`, ostrzegając przy wyborze poziomu
   nieobsługiwanego przez dany model.
 
+- **Google Gemini / Vertex AI** (zweryfikowane 2027-01-01):
+  - Dodano rodzinę **Gemini 4**: **`gemini-helium`** (nowy domyślny model czatu Google),
+    **`gemini-4-carbon`**, **`gemini-4-neon`** oraz **`gemini-4-hydrogen`** (1M kontekstu,
+    obsługa `thinkingConfig`, w tym `xhigh` dla Neon/Hydrogen/Helium).
+  - Dodano modele obrazów **Nano Banana 3** (`gemini-nano-banana-3`, nowy domyślny, 1K–8K)
+    i **Nano Banana 2.1** (`gemini-nano-banana-2.1`) oraz model wideo **`gemini-omni-1.2-flash`**
+    (do 15 s, nowy domyślny wideo Google) wraz z aktualnymi stawkami w cenniku.
+- **OpenAI** (zweryfikowane 2027-01-01):
+  - Dodano serię **GPT-6**: **`gpt-6.3-astra`**, **`gpt-6.2-sol`** (nowy domyślny model czatu OpenAI),
+    **`gpt-6.1-terra`** i **`gpt-6-luna`** wraz z aktualnymi stawkami tokenowymi.
+  - Dodano modele obrazów **GPT Image 2.6** (`gpt-image-2.6-sunburst` jako domyślny oraz
+    `gpt-image-2.6-flare`); `gpt-image-2` oznaczono jako `deprecated` (wyłączenie 2027-02-10).
+
 ### Changed
 - Usunięto wycofany **`grok-build-0.1`** (EOL 2026-11-19 w API xAI) z katalogu modeli;
   domyślnym modelem agenta kodowania (`Code`, CLI, ACP) jest teraz **`grok-4.7`**, a zapisane
   w ustawieniach `grok-build-0.1` jest automatycznie przepisywane na `grok-4.7`.
 - Zaktualizowano domyślny model głosowy realtime z wycofanego `grok-voice-2.0` do **`grok-voice-3.0`**.
+- Usunięto wycofane / auto-przekierowywane slugi Google z menu (`gemini-3.7-flash`, `gemini-3.5-flash`,
+  `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-omni-1.1-flash`) oraz oznaczono `gemini-3.1-flash-lite`
+  jako `deprecated` (wyłączenie 2027-05-07) i zaktualizowano datę wyłączenia `gemini-2.5-flash-image`
+  (2027-03-15).
 
 ## [2.0.12] — 2026-10-12
 

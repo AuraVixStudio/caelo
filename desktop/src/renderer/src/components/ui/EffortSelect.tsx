@@ -27,7 +27,7 @@ export const EFFORT_OPTIONS: EffortOption[] = [
     id: 'xhigh',
     label: 'xHigh',
     short: 'xHigh',
-    desc: 'Maximum reasoning — grok-4.7 / 4.6 and GPT-5.6 / GPT-6.'
+    desc: 'Maximum reasoning — grok-4.7 / 4.6, Gemini 4 and GPT-5.6 / GPT-6.'
   },
   {
     id: 'max',
