@@ -517,8 +517,10 @@ wiring; extend `AgentRunner`). **[`__main__.py`](caelo_core/__main__.py) dispatc
   with a list fetched before the job finished and then stamped it fresh for 15 s. Responses are
   sequenced so a late one can't overwrite a newer one.
 - **The model catalog is a verified snapshot, not a guess.** `caelo_core/tests/test_model_catalog.py`
-  pins the per-provider id lists checked on 2026-09-22 (xAI re-checked 2026-10-12) against the
-  provider docs and the live Vertex publisher listing. `grok-imagine-image-quality` is retired on
+  pins the per-provider id lists checked on 2026-09-22 (xAI re-checked 2026-12-31 for `grok-5-beta`)
+  against the provider docs and the live Vertex publisher listing. `grok-5-beta` is enterprise
+  beta-gated so `grok-4.7` stays the default chat model, and the coding agent routes `grok-5*` to
+  `/v1/responses` with `reasoning.encrypted_content` replay. `grok-imagine-image-quality` is retired on
   2026-11-02 (→ 2.0 at `quality: "low"`); `config.normalize_image_model` rewrites it explicitly. Retired xAI slugs (`grok-4`/`grok-4-0709`, `grok-3`, `grok-code-fast-1`, the
   `*-fast-*` families, `grok-imagine-image-pro`) still resolve but **silently redirect to `grok-4.3`
   and bill at its rates**, so they must not return to the menu. Approval-gated OpenAI models

@@ -6,6 +6,19 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.13] — 2027-01-01
+
+### Added
+- **Grok 5 Beta (`grok-5-beta`)** w katalogu modeli xAI (576k kontekstu, wejście tekst/obraz/dokument,
+  `reasoning.effort` do poziomu **`max`**). Ponieważ dostęp API w fazie beta jest ograniczony do
+  wybranych zespołów enterprise, domyślnym modelem czatu pozostaje `grok-4.7`.
+- Agent kodowania (`Code`, CLI `caelo run`, ACP) kieruje modele z rodziny `grok-5` na **Responses API**
+  (`/v1/responses`) z `include: ["reasoning.encrypted_content"]` i zachowaniem szyfrowanego rozumowania
+  między turami narzędzi.
+- Selektor **Reasoning effort** (oraz CLI `--effort` i role subagentów) wspiera poziom **`max`**
+  dla `grok-5-beta` i rodzin OpenAI `gpt-5.6-*` / `gpt-6-*`, ostrzegając przy wyborze poziomu
+  nieobsługiwanego przez dany model.
+
 ## [2.0.12] — 2026-10-12
 
 ### Changed
@@ -441,6 +454,7 @@ Initial public release.
   a community package marketplace, headless CLI, ACP and LSP integration.
 - Electron (frontend) + Python FastAPI sidecar (backend); Windows installer, signed.
 
+[2.0.13]: https://github.com/AuraVixStudio/caelo/compare/v2.0.12...v2.0.13
 [2.0.12]: https://github.com/AuraVixStudio/caelo/compare/v2.0.11...v2.0.12
 [2.0.11]: https://github.com/AuraVixStudio/caelo/compare/v2.0.10...v2.0.11
 [2.0.10]: https://github.com/AuraVixStudio/caelo/compare/v2.0.9...v2.0.10

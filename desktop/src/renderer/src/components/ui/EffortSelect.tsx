@@ -1,10 +1,14 @@
-// M19-B9: reasoning_effort selector (Auto / Low / Medium / High / xHigh) shared by the chat
-// composer and the coding-agent composer. '' = Auto (the backend falls back to the
+// M19-B9: reasoning_effort selector (Auto / Low / Medium / High / xHigh / Max) shared by
+// the chat composer and the coding-agent composer. '' = Auto (the backend falls back to the
 // saved chat_effort / code_effort setting). Mirrors the ModeSelector dropdown style.
 import { AlertTriangle, Check, ChevronDown, Gauge } from 'lucide-react'
 import type { ReasoningEffort } from '../../lib/api'
 import { cn } from '../../lib/cn'
-import { modelSupportsEffort, modelSupportsXhighEffort } from '../../lib/modelCaps'
+import {
+  modelSupportsEffort,
+  modelSupportsMaxEffort,
+  modelSupportsXhighEffort
+} from '../../lib/modelCaps'
 import { Popover } from './Popover'
 
 interface EffortOption {
@@ -18,12 +22,18 @@ export const EFFORT_OPTIONS: EffortOption[] = [
   { id: '', label: 'Auto', short: 'Auto', desc: 'Use the saved default (no override).' },
   { id: 'low', label: 'Low', short: 'Low', desc: 'Faster, cheaper — less reasoning.' },
   { id: 'medium', label: 'Medium', short: 'Med', desc: 'Balanced reasoning depth.' },
-  { id: 'high', label: 'High', short: 'High', desc: 'Deepest reasoning — slower, costlier.' },
+  { id: 'high', label: 'High', short: 'High', desc: 'Deep reasoning — slower, costlier.' },
   {
     id: 'xhigh',
     label: 'xHigh',
     short: 'xHigh',
     desc: 'Maximum reasoning — grok-4.7 / 4.6 and GPT-5.6 / GPT-6.'
+  },
+  {
+    id: 'max',
+    label: 'Max',
+    short: 'Max',
+    desc: 'Maximum reasoning — grok-5-beta and GPT-5.6 / GPT-6.'
   }
 ]
 
@@ -31,13 +41,15 @@ function optionFor(effort: ReasoningEffort): EffortOption {
   return EFFORT_OPTIONS.find((o) => o.id === effort) ?? EFFORT_OPTIONS[0]
 }
 
-/** Opcje dostępne dla wybranego modelu. `xhigh` znają tylko wybrane modele (grok-4.7/4.6,
- *  multi-agent oraz rodziny OpenAI gpt-5.6 i gpt-6) — pokazanie go przy innych dałoby
- *  wybór, który backend cicho cofa do domyślnego. */
+/** Opcje dostępne dla wybranego modelu. `xhigh` i `max` znają tylko wybrane modele —
+ *  pokazanie ich przy innych dałoby wybór, który backend cicho cofa do domyślnego. */
 export function effortOptionsFor(model?: string): EffortOption[] {
-  return modelSupportsXhighEffort(model || '')
-    ? EFFORT_OPTIONS
-    : EFFORT_OPTIONS.filter((o) => o.id !== 'xhigh')
+  const m = model || ''
+  return EFFORT_OPTIONS.filter((o) => {
+    if (o.id === 'xhigh') return modelSupportsXhighEffort(m)
+    if (o.id === 'max') return modelSupportsMaxEffort(m)
+    return true
+  })
 }
 
 /** Compact dropdown to pick the reasoning effort for the next turn.
@@ -64,10 +76,11 @@ export function EffortSelect({
   // gracefully ponawia bez niego). `warnIgnored` = na triggerze pokaż, że bieżący (≠Auto)
   // wybór nic nie da; `unsupported` = w dropdownie wyjaśnij, że tryby Low/Med/High są no-op.
   const unsupported = !!model && !modelSupportsEffort(model)
-  // `xhigh` wybrany wcześniej przy 4.6, a potem zmieniono model → ten sam los
-  // (4xx → ponowienie bez effortu), więc ostrzegamy tak samo.
+  // `xhigh` / `max` wybrane przy jednym modelu, a potem zmieniono model na taki bez tego
+  // poziomu → ten sam los (4xx → ponowienie bez effortu), więc ostrzegamy tak samo.
   const xhighIgnored = effort === 'xhigh' && !!model && !modelSupportsXhighEffort(model)
-  const warnIgnored = (unsupported && !!effort) || xhighIgnored
+  const maxIgnored = effort === 'max' && !!model && !modelSupportsMaxEffort(model)
+  const warnIgnored = (unsupported && !!effort) || xhighIgnored || maxIgnored
   return (
     <Popover
       label="Reasoning effort"
@@ -130,6 +143,11 @@ export function EffortSelect({
             <div className="mt-1 flex items-start gap-1.5 border-t border-border px-2.5 pb-1 pt-2 text-[11px] text-warn">
               <AlertTriangle size={13} className="mt-0.5 shrink-0" />
               <span>{model} has no xHigh level — pick another effort or switch to grok-4.7.</span>
+            </div>
+          ) : maxIgnored ? (
+            <div className="mt-1 flex items-start gap-1.5 border-t border-border px-2.5 pb-1 pt-2 text-[11px] text-warn">
+              <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+              <span>{model} has no Max level — pick another effort or switch to grok-5-beta.</span>
             </div>
           ) : null}
         </div>

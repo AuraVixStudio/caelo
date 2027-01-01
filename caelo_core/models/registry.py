@@ -155,6 +155,7 @@ def _video_model(model_id: str) -> ModelDescriptor:
 
 def _chat_model(model_id: str) -> ModelDescriptor:
     thinking_levels = {
+        "grok-5-beta": ("low", "medium", "high", "max"),
         "grok-4.7": ("low", "medium", "high", "xhigh"),
         "grok-4.6": ("low", "medium", "high", "xhigh"),
         "grok-4.5": ("low", "medium", "high"),
@@ -163,12 +164,19 @@ def _chat_model(model_id: str) -> ModelDescriptor:
         "grok-4.20-multi-agent-0309": ("low", "medium", "high", "xhigh"),
     }.get(model_id, ())
     has_reasoning = model_id != "grok-4.20-0309-non-reasoning"
+    is_beta = model_id == "grok-5-beta"
+    notes = (
+        "Limited enterprise beta (Responses API, 576k context, reasoning effort up to max). "
+        "Requires beta access."
+        if is_beta
+        else "Current xAI API model documented for text and image input."
+    )
     return ModelDescriptor(
         id=model_id, provider="xai", label=model_id, media_type="chat",
         is_default=model_id == config.DEFAULT_CHAT_MODEL,
-        status="stable",
-        tier="pro" if model_id in {"grok-4.7", "grok-4.6", "grok-4.5"} else "standard",
-        notes="Current xAI API model documented for text and image input.",
+        status="beta" if is_beta else "stable",
+        tier="pro" if model_id in {"grok-5-beta", "grok-4.7", "grok-4.6", "grok-4.5"} else "standard",
+        notes=notes,
         capabilities=ModelCapabilities(
             operations=("chat",), input_modalities=("text", "image", "document"),
             output_modalities=("text",), supports_streaming=True, supports_tools=True,

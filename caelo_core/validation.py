@@ -10,16 +10,17 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-# M19-B9: dozwolone poziomy reasoning_effort (CLI: low/medium/high/xhigh). Wspólny
+# M19-B9: dozwolone poziomy reasoning_effort (CLI: low/medium/high/xhigh/max). Wspólny
 # słownik dla obu ścieżek inferencji (Responses/chat), ról subagentów i tras — leaf,
-# bez cykli. `xhigh` doszedł z grok-4.6 (docs 2026-08: low/medium/high/xhigh); modele,
-# które go nie znają, odrzucą żądanie 4xx, a oba klienty ponawiają wtedy BEZ effortu
+# bez cykli. `xhigh` doszedł z grok-4.6/4.7 (i GPT-5.6/6), a `max` z grok-5-beta
+# (docs.grok.com 2026-12-31: low/medium/high/max; również GPT-5.6/6). Modele, które nie
+# znają danego poziomu, odrzucą żądanie 4xx, a oba klienty ponawiają wtedy BEZ effortu
 # (ta sama ścieżka, co dla modeli bez wsparcia effortu w ogóle).
-REASONING_EFFORTS = ("low", "medium", "high", "xhigh")
+REASONING_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
 def normalize_effort(value) -> Optional[str]:
-    """Znormalizuj reasoning_effort do `low`/`medium`/`high`/`xhigh` albo None (M19-B9).
+    """Znormalizuj reasoning_effort do `low`/`medium`/`high`/`xhigh`/`max` albo None (M19-B9).
     Cokolwiek poza dozwolonymi (None/""/śmieć) → None, by NIE dokładać pola do
     payloadu xAI (modele nie-rozumujące mogłyby zwrócić 4xx)."""
     if not value:

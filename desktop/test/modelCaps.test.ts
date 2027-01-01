@@ -1,7 +1,11 @@
 // Faza-G: heurystyka wsparcia reasoning_effort per model (wskazówka UI; backend i tak
 // gracefully ponawia bez effortu na 4xx). `false` tylko dla pewnych modeli; nieznane → true.
 import { describe, it, expect } from 'vitest'
-import { modelSupportsEffort, modelSupportsXhighEffort } from '../src/renderer/src/lib/modelCaps'
+import {
+  modelSupportsEffort,
+  modelSupportsMaxEffort,
+  modelSupportsXhighEffort
+} from '../src/renderer/src/lib/modelCaps'
 import { effortOptionsFor } from '../src/renderer/src/components/ui/EffortSelect'
 
 describe('modelSupportsEffort', () => {
@@ -39,8 +43,9 @@ describe('modelSupportsEffort', () => {
     expect(modelSupportsEffort('Grok-4.3')).toBe(true)
   })
 
-  it('grok-4.6 wspiera effort', () => {
+  it('grok-4.6 i grok-5-beta wspierają effort', () => {
     expect(modelSupportsEffort('grok-4.6')).toBe(true)
+    expect(modelSupportsEffort('grok-5-beta')).toBe(true)
   })
 })
 
@@ -57,20 +62,53 @@ describe('modelSupportsXhighEffort', () => {
     expect(modelSupportsXhighEffort('gpt-6-astra')).toBe(true)
   })
 
-  it('starsze/nieznane modele → false', () => {
-    for (const m of ['grok-4.5', 'grok-4.3', 'grok-4', 'some-future-grok', '']) {
+  it('starsze/nieznane modele i grok-5-beta (używa max) → false', () => {
+    for (const m of ['grok-5-beta', 'grok-4.5', 'grok-4.3', 'grok-4', 'some-future-grok', '']) {
       expect(modelSupportsXhighEffort(m)).toBe(false)
     }
   })
 })
 
+describe('modelSupportsMaxEffort', () => {
+  it('grok-5-beta i rodziny OpenAI gpt-5.6/gpt-6 → true', () => {
+    expect(modelSupportsMaxEffort('grok-5-beta')).toBe(true)
+    expect(modelSupportsMaxEffort('  GROK-5-BETA ')).toBe(true)
+    expect(modelSupportsMaxEffort('gpt-5.6-terra')).toBe(true)
+    expect(modelSupportsMaxEffort('gpt-6-astra')).toBe(true)
+  })
+
+  it('pozostałe/nieznane modele → false', () => {
+    for (const m of ['grok-4.7', 'grok-4.6', 'grok-4.5', 'grok-4.3', 'some-future-grok', '']) {
+      expect(modelSupportsMaxEffort(m)).toBe(false)
+    }
+  })
+})
+
 describe('effortOptionsFor', () => {
-  it('pokazuje xHigh tylko dla modeli, które je dokumentują', () => {
+  it('pokazuje xHigh i Max tylko dla modeli, które je dokumentują', () => {
+    expect(effortOptionsFor('grok-5-beta').map((o) => o.id)).toEqual([
+      '',
+      'low',
+      'medium',
+      'high',
+      'max'
+    ])
     expect(effortOptionsFor('grok-4.7').map((o) => o.id)).toContain('xhigh')
+    expect(effortOptionsFor('grok-4.7').map((o) => o.id)).not.toContain('max')
     expect(effortOptionsFor('grok-4.6').map((o) => o.id)).toContain('xhigh')
     expect(effortOptionsFor('grok-4.20-multi-agent-0309').map((o) => o.id)).toContain('xhigh')
+    expect(effortOptionsFor('gpt-6-astra').map((o) => o.id)).toEqual([
+      '',
+      'low',
+      'medium',
+      'high',
+      'xhigh',
+      'max'
+    ])
     expect(effortOptionsFor('grok-4.5').map((o) => o.id)).not.toContain('xhigh')
+    expect(effortOptionsFor('grok-4.5').map((o) => o.id)).not.toContain('max')
     expect(effortOptionsFor(undefined).map((o) => o.id)).not.toContain('xhigh')
+    expect(effortOptionsFor(undefined).map((o) => o.id)).not.toContain('max')
   })
 
   it('Auto/Low/Medium/High są zawsze dostępne', () => {

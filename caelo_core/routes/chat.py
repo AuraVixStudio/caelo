@@ -64,9 +64,10 @@ def _has_rich_input(messages) -> bool:
 
 
 def _is_grok4(model: str) -> bool:
-    """Rodzina grok-4 (wizja + dokumenty + file_search wymagają jej — M10-B3/B4).
+    """Rodziny grok-4 i grok-5 (wizja + dokumenty wymagają ich — M10-B3/B4).
     grok-3 i grok-build-0.1 są text-only z perspektywy wizji/dokumentów."""
-    return (model or "").lower().startswith("grok-4")
+    m = (model or "").lower()
+    return m.startswith("grok-4") or m.startswith("grok-5")
 
 
 def _last_user_text(messages) -> str:
@@ -296,10 +297,10 @@ async def chat_stream(ws: WebSocket) -> None:
                         )
                         full = result["text"]
                     except Exception:
-                        if got["any"] or has_tools:
+                        if got["any"] or has_tools or model.lower().startswith("grok-5"):
                             # Już streamowaliśmy ALBO to tura z narzędziami (search/MCP
-                            # nie istnieją w legacy chat/completions) → bez cichego
-                            # fallbacku; zgłoś błąd.
+                            # nie istnieją w legacy chat/completions) ALBO model
+                            # Responses-only (grok-5-beta) → bez cichego fallbacku; zgłoś błąd.
                             raise
                         # Czysty czat: Responses zawiodło przed pierwszą deltą →
                         # spadnij na legacy chat/completions (wciąż działa).
@@ -434,11 +435,11 @@ async def chat_stream(ws: WebSocket) -> None:
                         msg.get("reasoning_effort")
                         or backend.read_settings().get("chat_effort")
                     )
-                    # M10-B3/B4: wizja i dokumenty wymagają rodziny grok-4 — czytelny
+                    # M10-B3/B4: wizja i dokumenty wymagają rodzin grok-4/grok-5 — czytelny
                     # komunikat zamiast niejasnego błędu API na modelu text-only.
                     if provider_id == "xai" and _has_rich_input(messages) and not _is_grok4(model):
                         await stream.send({"type": "error", "error": (
-                            f"Image and document input require a grok-4 model. The selected "
+                            f"Image and document input require a grok-4 or grok-5 model. The selected "
                             f"model '{model}' is text-only — switch models or remove the attachment.")})
                         continue
                     if descriptor is not None and _has_rich_input(messages) and not (

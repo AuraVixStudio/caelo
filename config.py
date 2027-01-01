@@ -320,7 +320,10 @@ OAUTH_REDIRECT_PATH = "/callback"
 
 # --- Modele czatu (lista zapasowa, gdy /v1/models się nie powiedzie) ---
 # "Grok Build" = wybór modelu grok-build-0.1.
+# `grok-5-beta` to ograniczona beta (selected enterprise teams — docs.grok.com/developers/grok-5-beta,
+# 2026-12-31), więc domyślnym modelem czatu pozostaje GA `grok-4.7` — wybór 5-beta jest świadomy.
 DEFAULT_CHAT_MODELS = [
+    "grok-5-beta",
     "grok-4.7",
     "grok-4.6",
     "grok-4.5",
@@ -340,14 +343,16 @@ _CONTEXT_WINDOW_DEFAULT = 256_000
 
 def context_window_for(model: str) -> int:
     """Przybliżony rozmiar okna kontekstowego (tokeny) dla miernika UI. Wg katalogów
-    dostawców (2026-09-22): grok-4.7/4.6/4.5 = 500k, grok-4.3 i grok-4.20-* = 1M,
-    grok-build-0.1 = 256k, gpt-5.6-* i gpt-6-* = 1.05M, gemini-3.x = 1 048 576.
-    Nieznane → 256k."""
+    dostawców (2026-12-31): grok-5-beta = 576k, grok-4.7/4.6/4.5 = 500k, grok-4.3 i
+    grok-4.20-* = 1M, grok-build-0.1 = 256k, gpt-5.6-* i gpt-6-* = 1.05M,
+    gemini-3.x = 1 048 576. Nieznane → 256k."""
     m = (model or "").lower()
     if m.startswith("gpt-5.6") or m.startswith("gpt-6"):
         return 1_050_000
     if m.startswith("grok-3"):
         return 131_072
+    if m.startswith("grok-5"):
+        return 576_000
     if m.startswith("grok-4.5") or m.startswith("grok-4.6") or m.startswith("grok-4.7"):
         return 500_000
     if m.startswith("grok-4.3") or m.startswith("grok-4.20"):

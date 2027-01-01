@@ -138,10 +138,11 @@ export interface ProviderDescriptor {
 }
 
 // M19-B9: poziom reasoning_effort dla modeli rozumujących ('' = Auto/dziedzicz).
-// '' = Auto (use the saved default). 'xhigh' arrived with grok-4.6 (also grok-4.7 and
-// the OpenAI gpt-5.6 / gpt-6 families) and is offered only for models that document it
-// — see lib/modelCaps.ts.
-export type ReasoningEffort = '' | 'low' | 'medium' | 'high' | 'xhigh'
+// '' = Auto (use the saved default). 'xhigh' is documented for grok-4.7/4.6,
+// grok-4.20-multi-agent and OpenAI gpt-5.6/gpt-6; 'max' arrived with grok-5-beta
+// (also OpenAI gpt-5.6/gpt-6). Each extra level is offered only for models that
+// document it — see lib/modelCaps.ts.
+export type ReasoningEffort = '' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 export type OpenAIAuthSource = 'vault' | 'env' | 'none'
 
 export interface SettingsResp {

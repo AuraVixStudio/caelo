@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Optional
 
 import config  # type: ignore  # repo-root (sys.path z caelo_core/__init__.py)
+from caelo_core import validation as V
 from caelo_core.agent import sessions  # M21: wspólny magazyn sesji (headless + WS)
 
 log = logging.getLogger("caelo_core.headless")
@@ -188,9 +189,10 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-turns", dest="max_turns", type=int, default=None,
                    help="Max agentic iterations before stopping.")
     p.add_argument("--effort", "--reasoning-effort", dest="effort",
-                   choices=["low", "medium", "high"], default=None,
-                   help="Reasoning effort for reasoning models (low|medium|high|xhigh; "
-                        "xhigh needs grok-4.7/4.6 or GPT-5.6/GPT-6).")
+                   choices=list(V.REASONING_EFFORTS), default=None,
+                   help="Reasoning effort for reasoning models (low|medium|high|xhigh|max; "
+                        "xhigh needs grok-4.7/4.6 or GPT-5.6/GPT-6; "
+                        "max needs grok-5-beta or GPT-5.6/GPT-6).")
     p.add_argument("--tools", dest="tools", default=None,
                    help="Comma-separated allowlist of tools (only these are available).")
     p.add_argument("--disallowed-tools", dest="disallowed", default=None,
