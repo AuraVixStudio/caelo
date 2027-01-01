@@ -119,7 +119,10 @@ jobs:
       # Podpis macOS jest OPCJONALNY i sterowany obecnością sekretu MAC_CSC_LINK:
       #  • brak certu → USUWAMY puste zmienne podpisu (inaczej electron-builder bierze pusty
       #    CSC_LINK za ścieżkę certu i pada „... not a file") → czysty NIEPODPISANY .dmg;
-      #  • cert obecny → dokładamy `-c.mac.notarize=true` → podpis Developer ID + notaryzacja.
+      #  • cert obecny → na macOS ręcznie zakładamy i odblokowujemy tymczasowy keychain
+      #    (electron-builder 25.x pada na macOS 26 z `SecKeychainUnlock` przy własnym
+      #    tymczasowym keychainie), przekazujemy `CSC_KEYCHAIN` i `-c.mac.notarize=true`
+      #    → podpis Developer ID + notaryzacja.
       - name: Build installer (signs + notarizes macOS only if MAC_CSC_LINK secret is set)
         working-directory: desktop
         shell: bash
@@ -135,6 +138,26 @@ jobs:
           if [ -n "$CSC_LINK" ]; then
             echo "Signing certificate present → enabling notarization."
             EXTRA="-c.mac.notarize=true"
+            if [ "$(uname -s)" = "Darwin" ]; then
+              KEYCHAIN_PATH="$RUNNER_TEMP/caelo-signing.keychain-db"
+              KEYCHAIN_PASS="$(openssl rand -hex 24)"
+              CERT_PATH="$RUNNER_TEMP/caelo-cert.p12"
+              printf '%s' "$CSC_LINK" | sed 's/^data:[^,]*,//' | tr -d '\r\n' | base64 --decode > "$CERT_PATH"
+              security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+              security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+              security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+              security import "$CERT_PATH" -P "$CSC_KEY_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+              security set-key-partition-list -S apple-tool:,apple:,codesign: -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+              security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+              security default-keychain -d user -s "$KEYCHAIN_PATH"
+              security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+              rm -f "$CERT_PATH"
+              export CSC_KEYCHAIN="$KEYCHAIN_PATH"
+              export APPLE_ID="$(printf '%s' "$APPLE_ID" | tr -d '\r\n')"
+              export APPLE_APP_SPECIFIC_PASSWORD="$(printf '%s' "$APPLE_APP_SPECIFIC_PASSWORD" | tr -d '\r\n')"
+              export APPLE_TEAM_ID="$(printf '%s' "$APPLE_TEAM_ID" | tr -d '[:space:]')"
+              unset CSC_LINK CSC_KEY_PASSWORD
+            fi
           else
             echo "No signing certificate → building UNSIGNED (dropping empty signing vars)."
             unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
