@@ -319,9 +319,10 @@ OAUTH_REDIRECT_PORT = 56121
 OAUTH_REDIRECT_PATH = "/callback"
 
 # --- Modele czatu (lista zapasowa, gdy /v1/models się nie powiedzie) ---
-# "Grok Build" = wybór modelu grok-build-0.1.
 # `grok-5-beta` to ograniczona beta (selected enterprise teams — docs.grok.com/developers/grok-5-beta,
-# 2026-12-31), więc domyślnym modelem czatu pozostaje GA `grok-4.7` — wybór 5-beta jest świadomy.
+# 2026-12-31), więc domyślnym modelem czatu i kodu pozostaje GA `grok-4.7`.
+# `grok-build-0.1` osiągnął EOL 2026-11-19 i nie jest już serwowany przez API — wycofany z menu
+# i przepisywany na `grok-4.7` w `normalize_chat_model()`.
 DEFAULT_CHAT_MODELS = [
     "grok-5-beta",
     "grok-4.7",
@@ -331,9 +332,21 @@ DEFAULT_CHAT_MODELS = [
     "grok-4.20-0309-non-reasoning",
     "grok-4.20-0309-reasoning",
     "grok-4.20-multi-agent-0309",
-    "grok-build-0.1",
 ]
 DEFAULT_CHAT_MODEL = "grok-4.7"
+DEFAULT_CODE_MODEL = "grok-4.7"
+
+RETIRED_CHAT_MODELS = {
+    "grok-build-0.1": DEFAULT_CODE_MODEL,
+}
+
+
+def normalize_chat_model(model: Optional[str], default: str = DEFAULT_CHAT_MODEL) -> str:
+    """Przepisz wycofany slug modelu czatu/kodu (np. EOL `grok-build-0.1`) na następcę."""
+    raw = (model or "").strip()
+    if not raw:
+        return default
+    return RETIRED_CHAT_MODELS.get(raw, raw)
 
 # Przybliżony rozmiar okna kontekstowego modelu (do miernika UI agenta). Dla modeli
 # OpenAI korzystamy z wartości opublikowanej w katalogu modeli; pozostałe wpisy są
@@ -344,8 +357,7 @@ _CONTEXT_WINDOW_DEFAULT = 256_000
 def context_window_for(model: str) -> int:
     """Przybliżony rozmiar okna kontekstowego (tokeny) dla miernika UI. Wg katalogów
     dostawców (2026-12-31): grok-5-beta = 576k, grok-4.7/4.6/4.5 = 500k, grok-4.3 i
-    grok-4.20-* = 1M, grok-build-0.1 = 256k, gpt-5.6-* i gpt-6-* = 1.05M,
-    gemini-3.x = 1 048 576. Nieznane → 256k."""
+    grok-4.20-* = 1M, gpt-5.6-* i gpt-6-* = 1.05M, gemini-3.x = 1 048 576. Nieznane → 256k."""
     m = (model or "").lower()
     if m.startswith("gpt-5.6") or m.startswith("gpt-6"):
         return 1_050_000
@@ -474,9 +486,9 @@ CHAT_VIDEO_MODEL = (os.environ.get("CAELO_CHAT_VIDEO_MODEL", "").strip()
 VOICE_VOICES = ["eve", "ara", "rex", "sal", "leo"]
 DEFAULT_VOICE = "eve"
 # Model agenta głosowego realtime (wss://api.x.ai/v1/realtime).
-# Pinujemy WERSJE zamiast aliasu `grok-voice-latest` (docs zalecaja pin; alias
-# przeskoczyl z 1.0 na 2.0 dnia 2026-08-05 i zmienil sie pod aplikacja).
-VOICE_REALTIME_MODEL = "grok-voice-think-fast-2.0"
+# Pinujemy WERSJE zamiast aliasu `grok-voice-latest` (docs zalecaja pin; od 2026-10
+# grok-voice-2.0 jest deprecated, a flagowcem w tej samej cenie jest grok-voice-3.0).
+VOICE_REALTIME_MODEL = "grok-voice-3.0"
 # URL WebSocket realtime wyprowadzony z API_BASE ("https://…/v1" -> "wss://…/v1/realtime").
 REALTIME_URL = API_BASE.replace("http", "ws") + "/realtime"
 # M12-B1: strumieniowe STT na żywo (wss://api.x.ai/v1/stt). Most sidecara dokłada

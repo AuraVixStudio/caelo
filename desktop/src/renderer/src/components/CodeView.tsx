@@ -55,7 +55,7 @@ export function CodeView({ conn }: { conn: Conn }) {
   const [showTerminal, setShowTerminal] = useState(false)
   const [showGit, setShowGit] = useState(false)
   const [models, setModels] = useState<string[]>([])
-  const [model, setModel] = useState<string>('grok-build-0.1')
+  const [model, setModel] = useState<string>('grok-4.7')
   const [provider, setProvider] = useState<AgentProvider>('xai')
   const { models: modelsResp } = useModels(conn) // P2-2: współdzielony cache /models
   const { settings } = useSettings(conn)
@@ -95,7 +95,7 @@ export function CodeView({ conn }: { conn: Conn }) {
     const selectedModel = defaultAgentModel(modelsResp, selectedProvider, settings?.code_model)
     setProvider(selectedProvider)
     setModels(available)
-    setModel(selectedModel || 'grok-build-0.1')
+    setModel(selectedModel || 'grok-4.7')
   }, [modelsResp, settings?.code_model, settings?.code_provider])
 
   // Skróty: Ctrl+S zapis, Ctrl+` terminal, Ctrl+Shift+G panel Git.

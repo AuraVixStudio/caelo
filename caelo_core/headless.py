@@ -287,7 +287,9 @@ def _run(opts, backend) -> int:
 
     mode = "bypass" if opts.always else opts.perm_mode
     tool_names, allow_delegate = _resolve_tools(opts.tools, opts.disallowed)
-    model = opts.model or backend.read_settings().get("code_model") or "grok-build-0.1"
+    model = opts.model or config.normalize_chat_model(
+        backend.read_settings().get("code_model"), config.DEFAULT_CODE_MODEL
+    )
     # M19-B9: --effort z fallbackiem na ustawienie `code_effort`; niepoprawne → None.
     from caelo_core import validation as V
     effort = V.normalize_effort(opts.effort or backend.read_settings().get("code_effort"))

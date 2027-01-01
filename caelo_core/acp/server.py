@@ -201,7 +201,11 @@ class AcpServer:
             self._send_error(req_id, -32000, "session busy")
             return
         text = _prompt_text(params.get("prompt") or [])
-        model = self.backend.read_settings().get("code_model") or "grok-build-0.1"
+        import config as _cfg  # type: ignore
+
+        model = _cfg.normalize_chat_model(
+            self.backend.read_settings().get("code_model"), _cfg.DEFAULT_CODE_MODEL
+        )
         sess.busy = True
         sess.stop_internal = None
         sess.text_state["prev"] = 0

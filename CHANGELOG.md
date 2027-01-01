@@ -19,6 +19,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   dla `grok-5-beta` i rodzin OpenAI `gpt-5.6-*` / `gpt-6-*`, ostrzegając przy wyborze poziomu
   nieobsługiwanego przez dany model.
 
+### Changed
+- Usunięto wycofany **`grok-build-0.1`** (EOL 2026-11-19 w API xAI) z katalogu modeli;
+  domyślnym modelem agenta kodowania (`Code`, CLI, ACP) jest teraz **`grok-4.7`**, a zapisane
+  w ustawieniach `grok-build-0.1` jest automatycznie przepisywane na `grok-4.7`.
+- Zaktualizowano domyślny model głosowy realtime z wycofanego `grok-voice-2.0` do **`grok-voice-3.0`**.
+
 ## [2.0.12] — 2026-10-12
 
 ### Changed

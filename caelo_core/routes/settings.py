@@ -71,9 +71,13 @@ def get_settings(b: Backend = Depends(get_backend)) -> dict:
     if voice not in config.VOICE_VOICES:
         voice = config.DEFAULT_VOICE
     return {
-        "chat_model": s.get("chat_model", config.DEFAULT_CHAT_MODEL),
+        "chat_model": config.normalize_chat_model(
+            s.get("chat_model"), config.DEFAULT_CHAT_MODEL
+        ),
         "chat_provider": s.get("chat_provider", "xai"),
-        "code_model": s.get("code_model", "grok-build-0.1"),
+        "code_model": config.normalize_chat_model(
+            s.get("code_model"), config.DEFAULT_CODE_MODEL
+        ),
         "code_provider": s.get("code_provider", "xai"),
         "system_prompt": s.get("system_prompt", ""),
         "chat_temperature": s.get("chat_temperature", 0.7),

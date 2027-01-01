@@ -426,7 +426,8 @@ class Backend(MediaMixin, CollectionsMixin):
     # --- modele czatu (jak app._refresh_models) ---
     def list_chat_models(self) -> List[str]:
         ids = self.api.list_models()
-        chat_ids = [m for m in ids if m and "imagine" not in m]
+        retired = getattr(config, "RETIRED_CHAT_MODELS", {})
+        chat_ids = [m for m in ids if m and "imagine" not in m and m not in retired]
         merged = list(chat_ids)
         for m in config.DEFAULT_CHAT_MODELS:
             if m not in merged:

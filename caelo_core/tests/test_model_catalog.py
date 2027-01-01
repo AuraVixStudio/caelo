@@ -4,9 +4,11 @@ Katalog jest ręcznie utrzymywaną listą, więc łatwo o ciche rozjechanie się
 dostawca faktycznie serwuje. Te asercje pilnują ustaleń z ostatniej weryfikacji:
 
 * xAI — `docs.grok.com/developers/models` i `docs.grok.com/developers/grok-5-beta`
-  (9 modeli czatu, 2 obrazu, 3 wideo). `grok-5-beta` to ograniczona beta enterprise
+  (8 modeli czatu, 2 obrazu, 3 wideo). `grok-5-beta` to ograniczona beta enterprise
   (576k kontekstu, Responses API, `reasoning.effort` do `max`), więc domyślnym
-  modelem czatu pozostaje `grok-4.7`. Slugi wycofane 2026-05-15 (`grok-4-0709`/
+  modelem czatu i kodu pozostaje `grok-4.7`. `grok-build-0.1` osiągnął EOL 2026-11-19
+  (nie jest już serwowany przez API) — usunięty z katalogu i przepisywany przez
+  `config.normalize_chat_model`. Slugi wycofane 2026-05-15 (`grok-4-0709`/
   `grok-4`, `grok-3`, `grok-code-fast-1`, `grok-imagine-image-pro`, rodziny
   `*-fast-*`) NADAL się rozwiązują, ale milcząco przekierowują na `grok-4.3` i są
   po jego cenach — nie mogą wrócić do menu. `grok-imagine-image-quality` jest
@@ -32,6 +34,7 @@ XAI_CATALOG_VERIFIED = "2026-12-31"
 # Wycofane u dostawcy — pozycja w menu kłamałaby, który model faktycznie liczy.
 RETIRED_XAI_SLUGS = {
     "grok-4", "grok-4-0709", "grok-3", "grok-3-mini", "grok-code-fast-1",
+    "grok-build-0.1",
     "grok-4-fast-reasoning", "grok-4-fast-non-reasoning",
     "grok-4-1-fast-reasoning", "grok-4-1-fast-non-reasoning",
     "grok-imagine-image-pro", "grok-imagine-image-quality",
@@ -48,12 +51,19 @@ def test_xai_catalog_matches_published_models() -> None:
     assert ids("xai", "chat") == [
         "grok-5-beta", "grok-4.7", "grok-4.6", "grok-4.5", "grok-4.3",
         "grok-4.20-0309-non-reasoning", "grok-4.20-0309-reasoning",
-        "grok-4.20-multi-agent-0309", "grok-build-0.1",
+        "grok-4.20-multi-agent-0309",
     ]
     assert ids("xai", "image") == ["grok-imagine-image", "grok-imagine-image-2.0"]
     assert ids("xai", "video") == [
         "grok-imagine-video-1.5", "grok-imagine-video-1.5-lite", "grok-imagine-video",
     ]
+
+
+def test_retired_grok_build_is_normalized_to_default_code_model() -> None:
+    assert config.DEFAULT_CODE_MODEL == "grok-4.7"
+    assert config.normalize_chat_model("grok-build-0.1", config.DEFAULT_CODE_MODEL) == "grok-4.7"
+    assert config.normalize_chat_model("", config.DEFAULT_CODE_MODEL) == "grok-4.7"
+    assert config.normalize_chat_model("grok-5-beta") == "grok-5-beta"
 
 
 def test_grok_5_beta_metadata_and_defaults() -> None:
@@ -225,8 +235,8 @@ def test_retired_xai_slugs_are_not_offered() -> None:
 
 
 def test_voice_realtime_model_is_pinned_to_a_version() -> None:
-    # Docs zalecają pin; alias `grok-voice-latest` przeskoczył z 1.0 na 2.0 2026-08-05.
-    assert config.VOICE_REALTIME_MODEL == "grok-voice-think-fast-2.0"
+    # Docs zalecają pin; od 2026-10 grok-voice-2.0 jest deprecated → grok-voice-3.0.
+    assert config.VOICE_REALTIME_MODEL == "grok-voice-3.0"
     assert "latest" not in config.VOICE_REALTIME_MODEL
 
 
