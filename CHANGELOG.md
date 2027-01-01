@@ -6,6 +6,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.14] — 2027-01-01
+
+### Fixed
+- Naprawiono zawieszanie się ładowania miniaturek nowo wygenerowanych obrazów i filmów po otwarciu
+  zakładki **Video** lub **Gallery**. Protokół `caelo-media://` korzysta teraz z dedykowanego mostu
+  strumieniowego `node:http` (`maxSockets: Infinity` + natychmiastowe zamykanie gniazda przy
+  anulowaniu strumienia) zamiast `net.fetch` Chromium, którego 6-połączeniowa pula HTTP/1.1 dla
+  `127.0.0.1` była wyczerpywana przez wstrzymane strumienie `<video preload="metadata">`.
+
 ## [2.0.13] — 2027-01-01
 
 ### Added
@@ -477,6 +486,7 @@ Initial public release.
   a community package marketplace, headless CLI, ACP and LSP integration.
 - Electron (frontend) + Python FastAPI sidecar (backend); Windows installer, signed.
 
+[2.0.14]: https://github.com/AuraVixStudio/caelo/compare/v2.0.13...v2.0.14
 [2.0.13]: https://github.com/AuraVixStudio/caelo/compare/v2.0.12...v2.0.13
 [2.0.12]: https://github.com/AuraVixStudio/caelo/compare/v2.0.11...v2.0.12
 [2.0.11]: https://github.com/AuraVixStudio/caelo/compare/v2.0.10...v2.0.11
