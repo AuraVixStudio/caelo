@@ -58,7 +58,7 @@ jobs:
             arch: x64
             sidecar: bash build_sidecar.sh
             ebuild: --linux --x64
-          - os: macos-14          # Apple Silicon (arm64) — jedyny wspierany target macOS
+          - os: macos-15          # Apple Silicon (arm64) — macos-14 retired 2026-11-02
             arch: arm64
             sidecar: bash build_sidecar.sh
             ebuild: --mac --arm64
